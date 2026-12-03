@@ -1,1514 +1,1043 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PLAYLIST MUSIK DARUL HIKAM</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --sp-black: #070908;
-      --sp-bg: #0f1311;
-      --sp-surface: #161c19;
-      --sp-card: rgba(255, 255, 255, 0.04);
-      --sp-card-hover: rgba(255, 255, 255, 0.09);
-      --sp-green: #1db954;
-      --sp-green-glow: rgba(29, 185, 84, 0.25);
-      --sp-green-hover: #22d661;
-      --sp-gold: #d4af37;
-      --sp-text: #f8fafc;
-      --sp-muted: #94a3b8;
-      --sp-border: rgba(255, 255, 255, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      height: 100%;
-      width: 100%;
-      background-color: var(--sp-black);
-      color: var(--sp-text);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    #darul-hikam-player {
-      display: flex;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      background: var(--sp-black);
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* ===== SIDEBAR (DESKTOP) ===== */
-    .dh-sidebar {
-      width: 245px;
-      background: linear-gradient(180deg, #0b0e0c 0%, #060807 100%);
-      padding: 24px 16px;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      border-right: 1px solid var(--sp-border);
-      transition: width 0.3s ease, padding 0.3s ease;
-    }
-
-    .dh-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 8px 24px;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -0.3px;
-    }
-
-    .dh-brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--sp-green), #128c3e);
-      color: #000;
-      display: grid;
-      place-items: center;
-      font-size: 19px;
-      flex-shrink: 0;
-      box-shadow: 0 6px 16px var(--sp-green-glow);
-    }
-
-    .dh-brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.2;
-    }
-
-    .dh-brand-sub {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--sp-gold);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .dh-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .dh-nav-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      color: var(--sp-muted);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      border: 1px solid transparent;
-      background: transparent;
-      text-align: left;
-      width: 100%;
-      font-family: inherit;
-    }
-
-    .dh-nav-item:hover {
-      color: var(--sp-text);
-      background: var(--sp-card);
-    }
-
-    .dh-nav-item.active {
-      color: #fff;
-      background: linear-gradient(90deg, rgba(29, 185, 84, 0.16), rgba(29, 185, 84, 0.04));
-      border-color: rgba(29, 185, 84, 0.25);
-    }
-
-    .dh-nav-icon {
-      width: 22px;
-      text-align: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .dh-sidebar-footer {
-      margin-top: auto;
-      padding: 16px 10px 0;
-      border-top: 1px solid var(--sp-border);
-      font-size: 11px;
-      color: #64748b;
-      line-height: 1.6;
-    }
-
-    .dh-sidebar-footer strong {
-      color: var(--sp-muted);
-      display: block;
-      margin-bottom: 4px;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-    }
-
-    /* ===== MAIN AREA ===== */
-    .dh-main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: radial-gradient(circle at 15% 0%, rgba(29, 185, 84, 0.16) 0%, transparent 45%),
-                  linear-gradient(180deg, #13241b 0%, var(--sp-bg) 280px);
-      min-width: 0;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* ===== TOPBAR ===== */
-    .dh-topbar {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 18px 26px 12px;
-      flex-shrink: 0;
-    }
-
-    .dh-search-wrap {
-      flex: 1;
-      position: relative;
-      min-width: 0;
-    }
-
-    .dh-search-wrap::before {
-      content: "🔍";
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 13px;
-      opacity: 0.65;
-      pointer-events: none;
-    }
-
-    input#dh-search {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.07);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--sp-border);
-      color: var(--sp-text);
-      padding: 11px 16px 11px 42px;
-      border-radius: 500px;
-      outline: none;
-      font-size: 13.5px;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-
-    input#dh-search:focus {
-      border-color: var(--sp-green);
-      background: rgba(255, 255, 255, 0.11);
-      box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.15);
-    }
-
-    input#dh-search::placeholder {
-      color: #94a3b8;
-    }
-
-    /* ===== TOGGLE AUTOPLAY ===== */
-    .dh-autoplay-toggle {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 16px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 500px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--sp-muted);
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
-      border: 1px solid var(--sp-border);
-      white-space: nowrap;
-    }
-
-    .dh-autoplay-toggle:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-    }
-
-    .dh-autoplay-toggle.on {
-      color: var(--sp-green);
-      border-color: rgba(29, 185, 84, 0.45);
-      background: rgba(29, 185, 84, 0.12);
-    }
-
-    .dh-autoplay-toggle input {
-      display: none;
-    }
-
-    .dh-autoplay-toggle .dh-switch {
-      width: 32px;
-      height: 18px;
-      background: #475569;
-      border-radius: 99px;
-      position: relative;
-      transition: 0.25s;
-      flex-shrink: 0;
-    }
-
-    .dh-autoplay-toggle .dh-switch::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 14px;
-      height: 14px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .dh-autoplay-toggle.on .dh-switch {
-      background: var(--sp-green);
-    }
-
-    .dh-autoplay-toggle.on .dh-switch::after {
-      left: 16px;
-    }
-
-    /* ===== NOW PLAYING HERO BANNER (SPOTIFY STYLE) ===== */
-    .dh-now {
-      display: flex;
-      gap: 22px;
-      margin: 6px 26px 14px;
-      padding: 20px;
-      background: linear-gradient(135deg, rgba(29, 185, 84, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
-      border: 1px solid var(--sp-border);
-      border-radius: 16px;
-      backdrop-filter: blur(12px);
-      align-items: center;
-      flex-shrink: 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .dh-cover {
-      width: 124px;
-      height: 124px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #1db954, #092c1e);
-      display: grid;
-      place-items: center;
-      font-size: 46px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
-      flex-shrink: 0;
-      overflow: hidden;
-      background-size: cover;
-      background-position: center;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      position: relative;
-    }
-
-    .dh-cover.playing {
-      box-shadow: 0 14px 34px rgba(29, 185, 84, 0.35);
-      border-color: rgba(29, 185, 84, 0.5);
-    }
-
-    .dh-now-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .dh-now-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--sp-green);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .dh-eq-bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 12px;
-    }
-
-    .dh-eq-bars span {
-      width: 3px;
-      height: 4px;
-      background: var(--sp-green);
-      border-radius: 2px;
-      transition: height 0.2s ease;
-    }
-
-    .dh-eq-bars.animating span:nth-child(1) { animation: eqPulse 0.7s infinite ease-in-out; }
-    .dh-eq-bars.animating span:nth-child(2) { animation: eqPulse 0.5s infinite ease-in-out 0.15s; }
-    .dh-eq-bars.animating span:nth-child(3) { animation: eqPulse 0.8s infinite ease-in-out 0.3s; }
-
-    @keyframes eqPulse {
-      0%, 100% { height: 4px; }
-      50% { height: 12px; }
-    }
-
-    .dh-title {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.25;
-      color: #fff;
-      margin-bottom: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      letter-spacing: -0.4px;
-    }
-
-    .dh-artist {
-      font-size: 13px;
-      color: var(--sp-muted);
-      margin-bottom: 12px;
-    }
-
-    .dh-hero-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .dh-hero-play-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--sp-green);
-      color: #000;
-      border: none;
-      padding: 10px 22px;
-      border-radius: 500px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s ease;
-      box-shadow: 0 6px 20px var(--sp-green-glow);
-    }
-
-    .dh-hero-play-btn:hover {
-      background: var(--sp-green-hover);
-      transform: scale(1.03);
-    }
-
-    .dh-hero-status {
-      font-size: 12px;
-      color: var(--sp-muted);
-      background: rgba(255, 255, 255, 0.05);
-      padding: 6px 12px;
-      border-radius: 500px;
-      border: 1px solid var(--sp-border);
-    }
-
-    /* ===== LIST HEADER & PLAYLIST ===== */
-    .dh-list-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 26px 10px;
-      border-bottom: 1px solid var(--sp-border);
-      flex-shrink: 0;
-    }
-
-    .dh-list-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-
-    .dh-count {
-      color: var(--sp-muted);
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 4px 10px;
-      border-radius: 99px;
-    }
-
-    .dh-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 18px 24px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.2) transparent;
-    }
-
-    .dh-list::-webkit-scrollbar { width: 6px; }
-    .dh-list::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,0.2);
-      border-radius: 10px;
-    }
-
-    .dh-song {
-      display: grid;
-      grid-template-columns: 32px 44px 1fr auto auto;
-      align-items: center;
-      gap: 14px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      transition: all 0.18s ease;
-      cursor: pointer;
-      border: 1px solid transparent;
-      margin-bottom: 3px;
-    }
-
-    .dh-song:hover {
-      background: var(--sp-card-hover);
-    }
-
-    .dh-song.active {
-      background: linear-gradient(90deg, rgba(29, 185, 84, 0.18), rgba(29, 185, 84, 0.05));
-      border-color: rgba(29, 185, 84, 0.25);
-    }
-
-    .dh-songnum {
-      color: var(--sp-muted);
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .dh-song.active .dh-songnum {
-      color: var(--sp-green);
-      font-size: 15px;
-    }
-
-    .dh-songcover {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1db954, #0b3024);
-      background-size: cover;
-      background-position: center;
-      display: grid;
-      place-items: center;
-      font-size: 17px;
-      flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    }
-
-    .dh-song-meta {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .dh-songname {
-      font-size: 14px;
-      font-weight: 600;
-      color: #f1f5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dh-song.active .dh-songname {
-      color: var(--sp-green);
-    }
-
-    .dh-songsub {
-      font-size: 11.5px;
-      color: var(--sp-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dh-songbtn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid transparent;
-      color: var(--sp-muted);
-      cursor: pointer;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .dh-songbtn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.14);
-      transform: scale(1.08);
-    }
-
-    .dh-songbtn.liked {
-      color: var(--sp-green);
-      background: rgba(29, 185, 84, 0.14);
-    }
-
-    .dh-song.active .dh-songbtn.dh-play {
-      background: var(--sp-green);
-      color: #000;
-    }
-
-    /* ===== BOTTOM PLAYER BAR (FULL SPOTIFY CONTROLS) ===== */
-    .dh-player-bar {
-      background: rgba(12, 16, 14, 0.96);
-      backdrop-filter: blur(20px);
-      border-top: 1px solid var(--sp-border);
-      padding: 12px 24px;
-      flex-shrink: 0;
-      z-index: 25;
-    }
-
-    .dh-pb-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .dh-pb-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      width: 270px;
-      flex-shrink: 0;
-    }
-
-    .dh-pb-cover {
-      width: 50px;
-      height: 50px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1db954, #0b3024);
-      background-size: cover;
-      background-position: center;
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    .dh-pb-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .dh-pb-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dh-pb-sub {
-      font-size: 11.5px;
-      color: var(--sp-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Center Player Controls + Seekbar */
-    .dh-pb-center {
-      flex: 1;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .dh-pb-controls {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .dh-pb-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--sp-muted);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      transition: all 0.2s ease;
-      position: relative;
-    }
-
-    .dh-pb-btn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.08);
-      transform: scale(1.08);
-    }
-
-    .dh-pb-btn.dh-main-play {
-      width: 40px;
-      height: 40px;
-      background: #fff;
-      color: #000;
-      font-size: 15px;
-      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.2);
-    }
-
-    .dh-pb-btn.dh-main-play:hover {
-      background: var(--sp-green);
-      color: #000;
-      transform: scale(1.08);
-    }
-
-    .dh-pb-btn.active {
-      color: var(--sp-green);
-    }
-
-    .dh-pb-btn.active::after {
-      content: "";
-      position: absolute;
-      bottom: 2px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 4px;
-      height: 4px;
-      background: var(--sp-green);
-      border-radius: 50%;
-    }
-
-    .dh-progress-wrap {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .dh-time {
-      font-size: 11px;
-      color: var(--sp-muted);
-      font-variant-numeric: tabular-nums;
-      min-width: 36px;
-      text-align: center;
-    }
-
-    input[type="range"].dh-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      flex: 1;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 99px;
-      outline: none;
-      cursor: pointer;
-      transition: height 0.15s ease;
-    }
-
-    input[type="range"].dh-slider:hover {
-      height: 6px;
-    }
-
-    input[type="range"].dh-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #fff;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    input[type="range"].dh-slider:hover::-webkit-slider-thumb {
-      transform: scale(1.2);
-      background: var(--sp-green);
-    }
-
-    /* Volume & Right Controls */
-    .dh-pb-right {
-      width: 270px;
-      flex-shrink: 0;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .dh-vol-btn {
-      background: transparent;
-      border: none;
-      color: var(--sp-muted);
-      cursor: pointer;
-      font-size: 15px;
-      padding: 4px;
-      transition: color 0.2s;
-    }
-
-    .dh-vol-btn:hover {
-      color: #fff;
-    }
-
-    input[type="range"]#dh-volume {
-      max-width: 96px;
-    }
-
-    .dh-empty {
-      color: var(--sp-muted);
-      text-align: center;
-      font-size: 13.5px;
-      padding: 52px 16px;
-      line-height: 1.6;
-    }
-
-    .dh-empty-icon {
-      font-size: 34px;
-      display: block;
-      margin-bottom: 10px;
-      opacity: 0.7;
-    }
-
-    /* ============================================================
-       ====== 1. TAMPILAN TABLET (769px – 1024px) ==================
-       ============================================================ */
-    @media (max-width: 1024px) and (min-width: 769px) {
-      .dh-sidebar {
-        width: 76px;
-        padding: 20px 10px;
-        align-items: center;
-      }
-      .dh-brand {
-        padding: 0 0 20px;
-        justify-content: center;
-      }
-      .dh-brand-text,
-      .dh-nav-item span:not(.dh-nav-icon),
-      .dh-sidebar-footer {
-        display: none;
-      }
-      .dh-nav {
-        width: 100%;
-        align-items: center;
-        gap: 10px;
-      }
-      .dh-nav-item {
-        width: 46px;
-        height: 46px;
-        padding: 0;
-        justify-content: center;
-        border-radius: 12px;
-      }
-      .dh-nav-icon { font-size: 19px; }
-      .dh-topbar { padding: 16px 20px 10px; }
-      .dh-now {
-        margin: 4px 20px 12px;
-        padding: 16px;
-        gap: 16px;
-      }
-      .dh-cover { width: 104px; height: 104px; }
-      .dh-title { font-size: 20px; }
-      .dh-list-head { padding: 8px 20px; }
-      .dh-list { padding: 8px 14px 16px; }
-      .dh-pb-info { width: 200px; }
-      .dh-pb-right { width: 140px; }
-    }
-
-    /* ============================================================
-       ====== 2. TAMPILAN HP / MOBILE (≤ 768px) ====================
-       ============================================================ */
-    @media (max-width: 768px) {
-      #darul-hikam-player {
-        flex-direction: column;
-      }
-
-      /* Header Atas Ringkas */
-      .dh-sidebar {
-        width: 100%;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 14px;
-        border-right: none;
-        border-bottom: 1px solid var(--sp-border);
-        background: rgba(7, 9, 8, 0.95);
-        backdrop-filter: blur(12px);
-        z-index: 30;
-      }
-      .dh-brand {
-        padding: 0;
-        gap: 10px;
-      }
-      .dh-brand-logo {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
-        font-size: 15px;
-      }
-      .dh-brand-name { font-size: 14px; }
-      .dh-brand-sub { display: none; }
-      .dh-nav {
-        flex-direction: row;
-        gap: 6px;
-      }
-      .dh-nav-item {
-        width: 36px;
-        height: 36px;
-        padding: 0;
-        justify-content: center;
-        border-radius: 50%;
-      }
-      .dh-nav-item span:not(.dh-nav-icon),
-      .dh-sidebar-footer {
-        display: none;
-      }
-      .dh-nav-icon { font-size: 16px; }
-
-      /* Search & Autoplay */
-      .dh-topbar {
-        padding: 10px 14px 8px;
-        gap: 8px;
-      }
-      input#dh-search {
-        padding: 9px 14px 9px 38px;
-        font-size: 13px;
-      }
-      .dh-search-wrap::before { left: 13px; }
-      .dh-autoplay-toggle {
-        padding: 7px 10px;
-        gap: 0;
-      }
-      .dh-autoplay-toggle span:not(.dh-switch) {
-        display: none;
-      }
-
-      /* Now Playing Card di HP */
-      .dh-now {
-        margin: 4px 14px 10px;
-        padding: 14px;
-        gap: 14px;
-        border-radius: 14px;
-      }
-      .dh-cover {
-        width: 72px;
-        height: 72px;
-        font-size: 28px;
-        border-radius: 10px;
-      }
-      .dh-title {
-        font-size: 16px;
-      }
-      .dh-artist {
-        font-size: 11.5px;
-        margin-bottom: 8px;
-      }
-      .dh-hero-play-btn {
-        padding: 7px 16px;
-        font-size: 12px;
-      }
-
-      /* List Lagu di HP */
-      .dh-list-head { padding: 6px 14px 8px; }
-      .dh-list-title { font-size: 14px; }
-      .dh-list {
-        padding: 6px 10px 125px;
-      }
-      .dh-song {
-        grid-template-columns: 24px 40px 1fr auto auto;
-        gap: 10px;
-        padding: 8px 8px;
-      }
-      .dh-songcover {
-        width: 40px;
-        height: 40px;
-        border-radius: 7px;
-      }
-      .dh-songname {
-        font-size: 13px;
-      }
-      .dh-songbtn {
-        width: 32px;
-        height: 32px;
-      }
-
-      /* Bottom Player Bar Melayang di HP */
-      .dh-player-bar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-        background: rgba(12, 16, 14, 0.98);
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.75);
-      }
-      .dh-pb-row {
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .dh-pb-info {
-        width: auto;
-        flex: 1;
-        min-width: 0;
-        gap: 10px;
-      }
-      .dh-pb-cover {
-        width: 40px;
-        height: 40px;
-        border-radius: 7px;
-      }
-      .dh-pb-title { font-size: 12.5px; }
-      .dh-pb-sub { font-size: 10.5px; }
-      .dh-pb-center {
-        order: 3;
-        width: 100%;
-        max-width: 100%;
-        flex-basis: 100%;
-        gap: 4px;
-      }
-      .dh-pb-controls {
-        gap: 14px;
-      }
-      .dh-pb-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 13px;
-      }
-      .dh-pb-btn.dh-main-play {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
-      }
-      .dh-pb-right {
-        display: none;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Darul Hikam Music — Elegan</title>
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #080c0a;
+            color: #f5f8f5;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== APP CONTAINER ===== */
+        #darul-hikam-player {
+            --bg-base: #0e1411;
+            --bg-sidebar: #090d0b;
+            --bg-card: #151f1a;
+            --gold: #e5c477;
+            --gold-light: #f3dc9f;
+            --gold-dim: #b8984c;
+            --muted: #9eb0a5;
+            --white: #f7faf8;
+            --border: rgba(229, 196, 119, 0.14);
+
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            grid-template-rows: 1fr;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            background: var(--bg-base);
+            color: var(--white);
+            position: relative;
+        }
+
+        /* ===== SIDEBAR (DESKTOP) / TOP PANEL (MOBILE) ===== */
+        .dh-sidebar {
+            background: var(--bg-sidebar);
+            grid-row: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 22px 20px;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        .dh-brand-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .dh-brand {
+            color: var(--gold);
+            font-size: 11px;
+            letter-spacing: 3.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .dh-sidebar h2 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 30%, #e5c477 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Now Playing Card */
+        .dh-now {
+            background: linear-gradient(145deg, #1b3d2d 0%, #0f2219 100%);
+            border: 1px solid rgba(229, 196, 119, 0.25);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dh-now::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle, rgba(229, 196, 119, 0.12), transparent 70%);
+            pointer-events: none;
+        }
+
+        .dh-now-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dh-label {
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 2.2px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        #dh-current {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Iframe Google Drive */
+        #dh-frame {
+            width: 100%;
+            height: 150px;
+            border: 0;
+            border-radius: 10px;
+            background: #0a1711;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+
+        .dh-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            margin-top: 2px;
+        }
+
+        #darul-hikam-player button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .dh-control {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(229, 196, 119, 0.15);
+            color: var(--gold);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .dh-control:hover, .dh-control:active {
+            background: rgba(229, 196, 119, 0.2);
+            transform: scale(1.05);
+        }
+
+        .dh-control.main {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            border: 0;
+            color: #112118;
+            width: 44px;
+            height: 44px;
+            font-size: 17px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(229, 196, 119, 0.3);
+        }
+
+        /* Tombol autoplay */
+        .dh-control.autoplay {
+            font-size: 13px;
+            opacity: 0.55;
+            border-color: rgba(229, 196, 119, 0.15);
+            transition: all 0.25s ease;
+        }
+
+        .dh-control.autoplay.active {
+            opacity: 1;
+            background: rgba(229, 196, 119, 0.22);
+            border-color: rgba(229, 196, 119, 0.45);
+            box-shadow: 0 0 12px rgba(229, 196, 119, 0.2);
+        }
+
+        /* Search Box */
+        .dh-search-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #dh-search {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 24px;
+            border: 1px solid rgba(229, 196, 119, 0.2);
+            background: #131c18;
+            color: var(--white);
+            outline: none;
+            font-size: 13.5px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        #dh-search::placeholder {
+            color: #6c8075;
+        }
+
+        #dh-search:focus {
+            border-color: var(--gold);
+            background: #17231e;
+            box-shadow: 0 0 0 3px rgba(229, 196, 119, 0.1);
+        }
+
+        .dh-stats-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: var(--muted);
+            padding: 0 6px;
+        }
+
+        .dh-status {
+            font-size: 11.5px;
+            color: var(--gold);
+        }
+
+        .dh-sidebar-footer {
+            margin-top: auto;
+            font-size: 11px;
+            color: #6b7d73;
+            line-height: 1.6;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .dh-sidebar-footer b {
+            color: var(--gold-dim);
+            letter-spacing: 1px;
+        }
+
+        /* ===== MAIN CONTENT (SONG LIST) ===== */
+        .dh-main {
+            grid-column: 2 / 3;
+            background: radial-gradient(circle at top right, #183326 0%, #0e1411 45%);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 32px;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .dh-header-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .dh-header-main h3 {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        #dh-count-main {
+            font-size: 12px;
+            color: var(--gold);
+            background: rgba(229, 196, 119, 0.1);
+            border: 1px solid rgba(229, 196, 119, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        #dh-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-bottom: 24px;
+            scrollbar-width: thin;
+            scrollbar-color: #2b4236 transparent;
+        }
+
+        /* Song Card */
+        .dh-song {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid transparent;
+            padding: 10px 14px;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .dh-song:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(229, 196, 119, 0.15);
+        }
+
+        .dh-song.active {
+            background: linear-gradient(90deg, rgba(229, 196, 119, 0.14) 0%, rgba(229, 196, 119, 0.04) 100%);
+            border-color: rgba(229, 196, 119, 0.35);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .dh-song-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #1d382b, #13241c);
+            border: 1px solid rgba(229, 196, 119, 0.15);
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .dh-song.active .dh-song-icon {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            color: #112118;
+            border: 0;
+            box-shadow: 0 2px 10px rgba(229, 196, 119, 0.3);
+        }
+
+        .dh-song-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .dh-song-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dh-song.active .dh-song-title {
+            color: var(--gold);
+        }
+
+        .dh-song-number {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .dh-song-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dh-song-actions button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 0;
+            color: var(--muted);
+            font-size: 13px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dh-song-actions button:hover, .dh-song-actions button:active {
+            color: var(--white);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .dh-song-actions button:first-child {
+            color: var(--gold);
+            background: rgba(229, 196, 119, 0.12);
+        }
+
+        /* Bottom Nav (Mobile Only) */
+        .dh-bottom-nav {
+            display: none;
+        }
+
+        /* ===== RESPONSIVE ELEGAN KHUSUS HP & TABLET ===== */
+        @media (max-width: 860px) {
+            #darul-hikam-player {
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+                height: 100dvh;
+                overflow: hidden;
+            }
+
+            /* Panel Atas (Header + Pemutar + Pencarian) */
+            .dh-sidebar {
+                flex-shrink: 0;
+                padding: 14px 16px 12px;
+                gap: 10px;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+                background: linear-gradient(180deg, #0b120e 0%, #0e1713 100%);
+                overflow: visible;
+                z-index: 10;
+            }
+
+            /* Tampilkan Header Merek Elegan di HP */
+            .dh-brand-wrap {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .dh-brand {
+                font-size: 10px;
+                letter-spacing: 2.8px;
+            }
+
+            .dh-sidebar h2 {
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            /* Kartu Pemutar Ringkas & Mewah di HP */
+            .dh-now {
+                padding: 12px 14px;
+                border-radius: 16px;
+                gap: 8px;
+            }
+
+            #dh-current {
+                font-size: 13.5px;
+            }
+
+            #dh-frame {
+                height: 150px;
+                border-radius: 8px;
+            }
+
+            .dh-controls {
+                gap: 14px;
+            }
+
+            .dh-control {
+                width: 34px;
+                height: 34px;
+                font-size: 14px;
+            }
+
+            .dh-control.main {
+                width: 40px;
+                height: 40px;
+                font-size: 15px;
+            }
+
+            .dh-control.autoplay {
+                font-size: 12px;
+            }
+
+            /* Pencarian di HP */
+            .dh-search-box {
+                gap: 6px;
+            }
+
+            #dh-search {
+                padding: 9px 14px;
+                font-size: 13px;
+            }
+
+            .dh-stats-row {
+                font-size: 11px;
+            }
+
+            .dh-sidebar-footer {
+                display: none;
+            }
+
+            /* Area Daftar Lagu (Bisa di-scroll mulus) */
+            .dh-main {
+                flex: 1;
+                padding: 14px 16px 84px;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .dh-header-main {
+                margin-bottom: 12px;
+            }
+
+            .dh-header-main h3 {
+                font-size: 17px;
+            }
+
+            #dh-count-main {
+                font-size: 11px;
+                padding: 4px 10px;
+            }
+
+            .dh-song {
+                padding: 10px 12px;
+                border-radius: 12px;
+                gap: 12px;
+            }
+
+            .dh-song-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 15px;
+            }
+
+            .dh-song-title {
+                font-size: 13.5px;
+            }
+
+            /* Floating Glass Bottom Nav di HP */
+            .dh-bottom-nav {
+                display: flex;
+                position: fixed;
+                bottom: 12px;
+                left: 16px;
+                right: 16px;
+                height: 58px;
+                background: rgba(14, 23, 19, 0.88);
+                backdrop-filter: blur(18px);
+                -webkit-backdrop-filter: blur(18px);
+                border: 1px solid rgba(229, 196, 119, 0.22);
+                border-radius: 20px;
+                justify-content: space-around;
+                align-items: center;
+                padding: 0 8px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+                z-index: 100;
+            }
+
+            .dh-nav-tab {
+                background: transparent;
+                border: 0;
+                color: var(--muted);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                font-size: 10px;
+                font-weight: 500;
+                width: 30%;
+                height: 44px;
+                border-radius: 14px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .dh-nav-tab span {
+                font-size: 17px;
+                line-height: 1;
+            }
+
+            .dh-nav-tab.active {
+                color: var(--gold);
+                background: rgba(229, 196, 119, 0.12);
+                font-weight: 600;
+            }
+        }
+
+
+        /* ===== SPOTIFY-INSPIRED PREMIUM POLISH ===== */
+        html { background:#050806; }
+        body { background:#050806; }
+        #darul-hikam-player {
+            --bg-base:#101512;
+            --bg-sidebar:#080d0a;
+            --bg-card:#18231d;
+            grid-template-columns:300px minmax(0,1fr);
+            gap:8px;
+            padding:8px;
+            background:#050806;
+        }
+        .dh-sidebar {
+            border:1px solid rgba(255,255,255,.055);
+            border-radius:16px;
+            padding:24px 18px;
+            gap:20px;
+            background:linear-gradient(180deg,#111a14 0%,#090e0b 100%);
+        }
+        .dh-brand-wrap { gap:7px; padding:2px 5px 8px; }
+        .dh-brand { color:#d9bd79; font-size:10px; letter-spacing:4px; }
+        .dh-sidebar h2 {
+            font-size:21px;
+            letter-spacing:-.6px;
+            background:linear-gradient(110deg,#fff 15%,#e6d09a 90%);
+            -webkit-background-clip:text; background-clip:text;
+        }
+        .dh-now {
+            border-radius:18px;
+            padding:17px;
+            background:linear-gradient(145deg,#203d2d 0%,#14271d 58%,#101a14 100%);
+            border:1px solid rgba(222,194,126,.22);
+            box-shadow:0 16px 38px rgba(0,0,0,.28);
+        }
+        .dh-label { font-size:9px; letter-spacing:2px; }
+        #dh-current { font-size:14px; min-height:20px; }
+        #dh-frame { height:145px; border-radius:12px; background:#08120c; }
+        .dh-controls { gap:13px; }
+        .dh-control { width:36px;height:36px;background:rgba(255,255,255,.07); }
+        .dh-control.main { width:46px;height:46px;background:linear-gradient(135deg,#f4dfaa,#d8b86c); }
+        #dh-search {
+            border-radius:12px;
+            padding:13px 15px;
+            background:#18211b;
+            border:1px solid rgba(255,255,255,.07);
+        }
+        #dh-search:focus { border-color:rgba(222,194,126,.7); box-shadow:0 0 0 3px rgba(222,194,126,.09); }
+        .dh-stats-row { padding:2px 4px; }
+        .dh-sidebar-footer { color:#75847a; }
+        .dh-main {
+            grid-column:2;
+            margin-left:0;
+            border:1px solid rgba(255,255,255,.055);
+            border-radius:16px;
+            padding:34px clamp(22px,4vw,56px);
+            background:radial-gradient(ellipse at 75% 0%,rgba(38,91,61,.34) 0%,rgba(17,29,21,.1) 38%,#101512 75%);
+        }
+        .dh-header-main {
+            padding:4px 2px 18px;
+            margin-bottom:10px;
+            border-bottom:1px solid rgba(255,255,255,.08);
+        }
+        .dh-header-main h3 { font-size:25px; letter-spacing:-.8px; }
+        #dh-count-main {
+            color:#d9bd79;
+            background:rgba(217,189,121,.09);
+            border:1px solid rgba(217,189,121,.18);
+            padding:7px 13px;
+        }
+        #dh-list { gap:5px; padding:10px 0 35px; }
+        .dh-song {
+            min-height:64px;
+            padding:10px 14px;
+            border-radius:10px;
+            border:1px solid transparent;
+            background:rgba(255,255,255,.018);
+        }
+        .dh-song:hover { background:rgba(255,255,255,.075); border-color:rgba(255,255,255,.045); }
+        .dh-song.active {
+            background:linear-gradient(90deg,rgba(217,189,121,.13),rgba(217,189,121,.035));
+            border-color:rgba(217,189,121,.24);
+        }
+        .dh-song-icon { width:44px;height:44px;border-radius:9px;background:linear-gradient(145deg,#244632,#14281c); }
+        .dh-song-title { font-size:14px; }
+        .dh-song-number { color:#819187; font-size:11px; }
+        .dh-song-actions button { width:36px;height:36px;border-radius:50%; }
+        .dh-song-actions button:first-child { color:#e4c77f;background:rgba(217,189,121,.1); }
+        .dh-song-actions button:hover { transform:scale(1.06); }
+        .dh-bottom-nav { display:none; }
+
+        @media (min-width:861px) {
+            .dh-sidebar { min-height:0; }
+            .dh-main { min-height:0; }
+        }
+        @media (max-width:860px) {
+            body { overflow:hidden; }
+            #darul-hikam-player {
+                display:flex;
+                flex-direction:column;
+                gap:0;
+                padding:0;
+                height:100dvh;
+                overflow:hidden;
+                background:#0d130f;
+            }
+            .dh-sidebar {
+                border:0;
+                border-bottom:1px solid rgba(255,255,255,.07);
+                border-radius:0;
+                padding:13px 15px 12px;
+                gap:10px;
+                background:linear-gradient(180deg,#111b14 0%,#0d1510 100%);
+            }
+            .dh-brand-wrap { padding:0 2px 2px; gap:2px; }
+            .dh-brand { font-size:9px; letter-spacing:3px; }
+            .dh-sidebar h2 { font-size:15px; }
+            .dh-now {
+                padding:10px 12px;
+                border-radius:14px;
+                gap:7px;
+                box-shadow:0 8px 22px rgba(0,0,0,.2);
+            }
+            .dh-now-header { min-height:12px; }
+            .dh-label { font-size:8px; letter-spacing:1.7px; }
+            #dh-current { font-size:12.5px; }
+            #dh-frame { height:112px; border-radius:9px; }
+            .dh-controls { gap:14px; margin-top:0; }
+            .dh-control { width:32px;height:32px;font-size:13px; }
+            .dh-control.main { width:39px;height:39px;font-size:15px; }
+            #dh-search { padding:10px 14px; font-size:13px; border-radius:11px; }
+            .dh-stats-row { font-size:10px; }
+            .dh-main {
+                flex:1;
+                min-height:0;
+                border:0;
+                border-radius:0;
+                padding:17px 15px 92px;
+                background:radial-gradient(ellipse at 80% 0%,rgba(34,78,51,.25),transparent 44%),#0d130f;
+            }
+            .dh-header-main { margin-bottom:8px;padding:0 1px 12px; }
+            .dh-header-main h3 { font-size:18px; }
+            #dh-count-main { font-size:10px;padding:5px 9px; }
+            #dh-list { gap:4px; padding-top:6px; }
+            .dh-song { min-height:58px;padding:8px 9px;gap:10px;border-radius:10px; }
+            .dh-song-icon { width:39px;height:39px;font-size:14px; }
+            .dh-song-title { font-size:13px; }
+            .dh-song-number { font-size:10px; }
+            .dh-song-actions { gap:4px; }
+            .dh-song-actions button { width:31px;height:31px;font-size:12px; }
+            .dh-bottom-nav {
+                display:flex;
+                position:fixed;
+                bottom:max(10px,env(safe-area-inset-bottom));
+                left:14px;right:14px;
+                height:60px;
+                padding:0 8px;
+                border-radius:17px;
+                background:rgba(13,22,16,.91);
+                border:1px solid rgba(217,189,121,.2);
+                box-shadow:0 12px 35px rgba(0,0,0,.48);
+                backdrop-filter:blur(22px);
+                -webkit-backdrop-filter:blur(22px);
+                z-index:100;
+            }
+            .dh-nav-tab { color:#93a197;font-size:10px;gap:4px; }
+            .dh-nav-tab span { font-size:18px; }
+            .dh-nav-tab.active { color:#e3c77f;background:rgba(217,189,121,.11); }
+        }
+        @media (max-width:380px) {
+            .dh-sidebar { padding-left:12px;padding-right:12px; }
+            .dh-now { padding:9px 10px; }
+            #dh-frame { height:100px; }
+            .dh-song-actions button { width:28px;height:28px; }
+        }
+
+    </style>
 </head>
 <body>
 
 <div id="darul-hikam-player">
-  <!-- ===== SIDEBAR ===== -->
-  <aside class="dh-sidebar">
-    <div class="dh-brand">
-      <div class="dh-brand-logo">♫</div>
-      <div class="dh-brand-text">
-        <span class="dh-brand-name">DARUL HIKAM</span>
-        <span class="dh-brand-sub">Music Playlist</span>
-      </div>
-    </div>
-    <nav class="dh-nav">
-      <button class="dh-nav-item active" id="nav-home" type="button" title="Beranda">
-        <span class="dh-nav-icon">🏠</span><span>Semua Lagu</span>
-      </button>
-      <button class="dh-nav-item" id="nav-search" type="button" title="Cari">
-        <span class="dh-nav-icon">🔍</span><span>Cari Lagu</span>
-      </button>
-      <button class="dh-nav-item" id="nav-fav" type="button" title="Koleksi Favorit">
-        <span class="dh-nav-icon">💚</span><span>Lagu Disukai</span>
-      </button>
+
+    <!-- ===== SIDEBAR / PANEL PEMUTAR ===== -->
+    <aside class="dh-sidebar">
+        <div class="dh-brand-wrap">
+            <div class="dh-brand">DARUL HIKAM</div>
+            <h2>Music &amp; Relaksasi</h2>
+        </div>
+
+        <!-- Kartu Sedang Dipilih -->
+        <div class="dh-now">
+            <div class="dh-now-header">
+                <div class="dh-label">♫ SEDANG DIPILIH</div>
+            </div>
+            <div id="dh-current">Memuat lagu...</div>
+
+            <iframe id="dh-frame" allow="autoplay" src="about:blank" style="width: 100%; height: 180px; border: 0; border-radius: 3px;"></iframe>
+
+            <div class="dh-controls">
+                <button class="dh-control" id="dh-prev" title="Sebelumnya">⏮</button>
+                <button class="dh-control main" id="dh-play-focus" title="Putar">♫</button>
+                <button class="dh-control" id="dh-next" title="Berikutnya">⏭</button>
+                <button class="dh-control autoplay active" id="dh-autoplay" title="Autoplay: aktif" aria-pressed="true">⟳</button>
+            </div>
+        </div>
+
+        <!-- Pencarian -->
+        <div class="dh-search-box">
+            <input id="dh-search" type="search" placeholder="⌕  Cari judul lagu...">
+            <div class="dh-stats-row">
+                <span id="dh-status-text" class="dh-status">Menghubungkan...</span>
+                <span id="dh-count">0 lagu</span>
+            </div>
+        </div>
+
+        <div class="dh-sidebar-footer">
+            <b>DARUL HIKAM MUSIC</b><br>
+            Pondok Pesantren Darul Hikam<br>
+            Kebumen, Jawa Tengah
+        </div>
+    </aside>
+
+    <!-- ===== KONTEN UTAMA (DAFTAR LAGU) ===== -->
+    <main class="dh-main" id="dh-main-scroll">
+        <div class="dh-header-main">
+            <h3>Koleksi Lagu</h3>
+            <span id="dh-count-main">Memuat...</span>
+        </div>
+
+        <div id="dh-list"></div>
+    </main>
+
+    <!-- ===== NAVIGASI BAWAH MENGAMBANG (HP) ===== -->
+    <nav class="dh-bottom-nav">
+        <button class="dh-nav-tab active" data-tab="home">
+            <span>⌂</span>Beranda
+        </button>
+        <button class="dh-nav-tab" data-tab="search">
+            <span>⌕</span>Cari
+        </button>
+        <button class="dh-nav-tab" data-tab="library">
+            <span>♫</span>Koleksi
+        </button>
     </nav>
-    <div class="dh-sidebar-footer">
-      <strong>PLAYLIST MUSIK DARUL HIKAM</strong>
-      Pondok Pesantren Darul Hikam<br>
-      Kuwarasan • Kebumen<br>
-      Jawa Tengah
-    </div>
-  </aside>
 
-  <!-- ===== MAIN ===== -->
-  <main class="dh-main">
-    <div class="dh-topbar">
-      <div class="dh-search-wrap">
-        <input id="dh-search" type="search" placeholder="Cari judul sholawat, nasyid, atau lagu...">
-      </div>
-      <label class="dh-autoplay-toggle" id="dh-autoplay-toggle" title="Putar otomatis lagu berikutnya">
-        <span class="dh-switch"></span>
-        <span>Autoplay</span>
-        <input type="checkbox" id="dh-autoplay-check">
-      </label>
-    </div>
-
-    <!-- ===== HERO NOW PLAYING ===== -->
-    <div class="dh-now">
-      <div class="dh-cover" id="dh-cover">♫</div>
-      <div class="dh-now-info">
-        <div class="dh-now-label">
-          <span class="dh-eq-bars" id="dh-eq-bars">
-            <span></span><span></span><span></span>
-          </span>
-          <span id="dh-now-badge">PLAYLIST MUSIK DARUL HIKAM</span>
-        </div>
-        <div class="dh-title" id="dh-current">Pilih lagu dari daftar</div>
-        <div class="dh-artist" id="dh-artist">Darul Hikam Music Library</div>
-
-        <div class="dh-hero-actions">
-          <button type="button" class="dh-hero-play-btn" id="dh-hero-play">
-            <span id="dh-hero-play-icon">▶</span>
-            <span id="dh-hero-play-text">Putar Playlist</span>
-          </button>
-          <span class="dh-hero-status" id="dh-audio-status">Siap memutar</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="dh-list-head">
-      <div class="dh-list-title" id="dh-list-title">Daftar Putar</div>
-      <div class="dh-count" id="dh-count">0 lagu</div>
-    </div>
-
-    <div class="dh-list" id="dh-list"></div>
-
-    <!-- ===== BOTTOM PLAYER BAR (NATIVE HTML5 AUDIO) ===== -->
-    <div class="dh-player-bar">
-      <div class="dh-pb-row">
-        <div class="dh-pb-info">
-          <div class="dh-pb-cover" id="dh-pb-cover">♫</div>
-          <div class="dh-pb-text">
-            <div class="dh-pb-title" id="dh-pb-title">Belum ada lagu</div>
-            <div class="dh-pb-sub" id="dh-pb-sub">Darul Hikam Music</div>
-          </div>
-        </div>
-
-        <div class="dh-pb-center">
-          <div class="dh-pb-controls">
-            <button class="dh-pb-btn dh-shuffle" id="dh-shuffle" title="Acak">🔀</button>
-            <button class="dh-pb-btn" id="dh-prev" title="Sebelumnya">⏮</button>
-            <button class="dh-pb-btn dh-main-play" id="dh-playpause" title="Putar / Jeda">▶</button>
-            <button class="dh-pb-btn" id="dh-next" title="Berikutnya">⏭</button>
-            <button class="dh-pb-btn dh-repeat" id="dh-repeat" title="Ulangi">🔁</button>
-          </div>
-          <div class="dh-progress-wrap">
-            <span class="dh-time" id="dh-time-current">0:00</span>
-            <input type="range" id="dh-progress" class="dh-slider" min="0" max="100" value="0" step="0.1">
-            <span class="dh-time" id="dh-time-duration">0:00</span>
-          </div>
-        </div>
-
-        <div class="dh-pb-right">
-          <button type="button" class="dh-vol-btn" id="dh-mute-btn" title="Bisukan / Suarakan">🔊</button>
-          <input type="range" id="dh-volume" class="dh-slider" min="0" max="1" step="0.02" value="0.85" title="Volume">
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <audio id="dh-audio" preload="metadata"></audio>
 </div>
 
 <script>
-(function () {
-  /* =========================================================================
-     DAFTAR LAGU PEMILIK WEB (ISI DI SINI)
-     Contoh pengisian jika sudah memiliki file MP3 di folder Netlify (misal folder /music):
-     {
-       title: "Mars Darul Hikam",
-       artist: "Paduan Suara Darul Hikam",
-       audioUrl: "music/mars-darul-hikam.mp3",
-       coverUrl: ""
-     }
-     ========================================================================= */
-  const songs = [
-    // Kosong — tambahkan daftar lagu Anda di sini
-  ];
+(function() {
+    const root = document.getElementById("darul-hikam-player");
+    const API = "https://script.google.com/macros/s/AKfycbyz1QW2eZr6E8axgYDgOSClIDFBAANvFzKUGmTDOz4BRDJUryGQCxYLDBWQennUfXZNsA/exec";
 
-  const root = document.getElementById("darul-hikam-player");
-  if (!root || root.dataset.started) return;
-  root.dataset.started = "yes";
+    const $ = id => root.querySelector("#" + id);
 
-  const $ = id => root.querySelector("#" + id);
-  const audio = $("dh-audio");
+    let songs = [];
+    let current = -1;
+    let autoplay = true; // Autoplay default: ON
+    let hasAutoStarted = false; // Flag agar autoplay pembuka hanya sekali
 
-  let filtered = [];
-  let current = -1;
-  let shuffle = false;
-  let repeatMode = 0; // 0: off, 1: all, 2: one
-  let playedHistory = [];
-  let viewMode = "all"; // 'all' | 'fav'
+    // Ambil pengaturan autoplay dari localStorage (default aktif)
+    try {
+        const saved = localStorage.getItem("dh-autoplay");
+        if (saved !== null) {
+            autoplay = saved === "1";
+        } else {
+            localStorage.setItem("dh-autoplay", "1");
+        }
+    } catch (e) {}
 
-  const defaultCover = "♫";
-  const LS_AUTOPLAY = "dh_autoplay_enabled";
-  const LS_FAVS = "dh_favorite_songs";
-
-  // ===== FAVORIT STORAGE =====
-  let favorites = new Set();
-  try {
-    const savedFavs = JSON.parse(localStorage.getItem(LS_FAVS) || "[]");
-    if (Array.isArray(savedFavs)) favorites = new Set(savedFavs);
-  } catch (e) {}
-
-  function saveFavorites() {
-    try { localStorage.setItem(LS_FAVS, JSON.stringify([...favorites])); } catch (e) {}
-  }
-
-  // ===== TOGGLE AUTOPLAY =====
-  const toggleEl = $("dh-autoplay-toggle");
-  const checkEl = $("dh-autoplay-check");
-
-  function applyAutoplayState(on) {
-    checkEl.checked = on;
-    toggleEl.classList.toggle("on", on);
-    try { localStorage.setItem(LS_AUTOPLAY, on ? "1" : "0"); } catch (e) {}
-  }
-
-  let autoplayEnabled = true;
-  try {
-    const v = localStorage.getItem(LS_AUTOPLAY);
-    if (v === "0") autoplayEnabled = false;
-  } catch (e) {}
-  applyAutoplayState(autoplayEnabled);
-
-  toggleEl.addEventListener("click", (e) => {
-    e.preventDefault();
-    autoplayEnabled = !autoplayEnabled;
-    applyAutoplayState(autoplayEnabled);
-  });
-
-  // ===== NAVIGASI SIDEBAR =====
-  const navHome = $("nav-home");
-  const navSearch = $("nav-search");
-  const navFav = $("nav-fav");
-
-  function setActiveNav(mode) {
-    viewMode = mode;
-    navHome.classList.toggle("active", mode === "all");
-    navFav.classList.toggle("active", mode === "fav");
-    $("dh-list-title").textContent = mode === "fav" ? "Lagu Disukai" : "Daftar Putar";
-    render();
-  }
-
-  navHome.addEventListener("click", () => setActiveNav("all"));
-  navFav.addEventListener("click", () => setActiveNav("fav"));
-  navSearch.addEventListener("click", () => {
-    $("dh-search").focus();
-  });
-
-  // ===== FORMAT WAKTU =====
-  function formatTime(sec) {
-    if (!isFinite(sec) || sec < 0) return "0:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return m + ":" + String(s).padStart(2, "0");
-  }
-
-  function setStatus(text) {
-    $("dh-audio-status").textContent = text;
-  }
-
-  // ===== UPDATE UI STATUS PLAY/PAUSE =====
-  function syncPlayStateUI(isPlaying) {
-    $("dh-playpause").textContent = isPlaying ? "⏸" : "▶";
-    $("dh-hero-play-icon").textContent = isPlaying ? "⏸" : "▶";
-    $("dh-hero-play-text").textContent = isPlaying ? "Jeda Lagu" : (current >= 0 ? "Lanjutkan" : "Putar Playlist");
-    $("dh-eq-bars").classList.toggle("animating", isPlaying);
-    $("dh-cover").classList.toggle("playing", isPlaying);
-    $("dh-now-badge").textContent = isPlaying ? "SEDANG DIPUTAR" : "PLAYLIST MUSIK DARUL HIKAM";
-    render();
-  }
-
-  // ===== RENDER LIST =====
-  function render() {
-    const q = $("dh-search").value.toLowerCase().trim();
-    filtered = songs.map((s, i) => ({ s, i }))
-      .filter(x => {
-        const matchQuery = x.s.title.toLowerCase().includes(q) || (x.s.artist || "").toLowerCase().includes(q);
-        const matchFav = viewMode === "all" || favorites.has(String(x.s.title));
-        return matchQuery && matchFav;
-      });
-
-    $("dh-count").textContent = filtered.length + " / " + songs.length + " lagu";
-
-    const list = $("dh-list");
-    list.replaceChildren();
-
-    if (!filtered.length) {
-      const empty = document.createElement("div");
-      empty.className = "dh-empty";
-      empty.innerHTML = viewMode === "fav"
-        ? '<span class="dh-empty-icon">💚</span>Belum ada lagu di koleksi favorit Anda.'
-        : (q ? '<span class="dh-empty-icon">🔍</span>Lagu tidak ditemukan.' : '<span class="dh-empty-icon">🎵</span>Daftar putar masih kosong.');
-      list.appendChild(empty);
-      return;
+    function status(message) {
+        const el = $("dh-status-text");
+        if (el) el.textContent = message;
     }
 
-    const isPlaying = !audio.paused && !audio.ended && current >= 0;
+    function updateAutoplayUI() {
+        const btn = $("dh-autoplay");
+        if (!btn) return;
+        btn.classList.toggle("active", autoplay);
+        btn.setAttribute("aria-pressed", String(autoplay));
+        btn.title = autoplay ? "Autoplay: aktif" : "Autoplay: nonaktif";
+    }
 
-    filtered.forEach(({ s, i }) => {
-      const isCurrent = i === current;
-      const favKey = String(s.title);
-      const isFav = favorites.has(favKey);
+    function render() {
+        const keyword = ($("dh-search").value || "").toLowerCase();
+        const filtered = songs
+            .map((song, index) => ({ song, index }))
+            .filter(item => (item.song.title || item.song.filename || "")
+                .toLowerCase().includes(keyword));
 
-      const item = document.createElement("div");
-      item.className = "dh-song" + (isCurrent ? " active" : "");
+        const countText = filtered.length + " lagu";
+        $("dh-count").textContent = countText;
+        const countMain = $("dh-count-main");
+        if (countMain) countMain.textContent = filtered.length + " dari " + songs.length + " lagu";
 
-      const num = document.createElement("span");
-      num.className = "dh-songnum";
-      num.textContent = isCurrent ? (isPlaying ? "ılıl" : "♪") : String(i + 1).padStart(2, "0");
+        const list = $("dh-list");
+        list.innerHTML = "";
 
-      const cover = document.createElement("div");
-      cover.className = "dh-songcover";
-      if (s.coverUrl) {
-        cover.style.backgroundImage = "url('" + s.coverUrl + "')";
-      } else {
-        cover.textContent = defaultCover;
-      }
+        if (!filtered.length) {
+            list.innerHTML = '<div class="dh-status" style="padding:30px 20px;text-align:center;color:#9eb0a5;">Lagu tidak ditemukan.</div>';
+            return;
+        }
 
-      const meta = document.createElement("div");
-      meta.className = "dh-song-meta";
+        const fragment = document.createDocumentFragment();
 
-      const name = document.createElement("span");
-      name.className = "dh-songname";
-      name.textContent = s.title;
+        filtered.forEach(item => {
+            const song = item.song;
+            const index = item.index;
+            const title = song.title || song.filename || "Tanpa judul";
 
-      const sub = document.createElement("span");
-      sub.className = "dh-songsub";
-      sub.textContent = s.artist || "Darul Hikam Music";
+            const card = document.createElement("div");
+            card.className = "dh-song" + (current === index ? " active" : "");
 
-      meta.append(name, sub);
+            const icon = document.createElement("div");
+            icon.className = "dh-song-icon";
+            icon.textContent = current === index ? "♫" : "♪";
 
-      const favBtn = document.createElement("button");
-      favBtn.type = "button";
-      favBtn.className = "dh-songbtn" + (isFav ? " liked" : "");
-      favBtn.textContent = isFav ? "♥" : "♡";
-      favBtn.title = isFav ? "Hapus dari Lagu Disukai" : "Simpan ke Lagu Disukai";
-      favBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (favorites.has(favKey)) favorites.delete(favKey);
-        else favorites.add(favKey);
-        saveFavorites();
+            const info = document.createElement("div");
+            info.className = "dh-song-info";
+
+            const name = document.createElement("div");
+            name.className = "dh-song-title";
+            name.textContent = title;
+
+            const number = document.createElement("div");
+            number.className = "dh-song-number";
+            number.textContent = "Lagu " + (index + 1);
+
+            info.append(name, number);
+
+            const actions = document.createElement("div");
+            actions.className = "dh-song-actions";
+
+            const play = document.createElement("button");
+            play.textContent = "▶";
+            play.title = "Pilih lagu";
+            play.addEventListener("click", (e) => {
+                e.stopPropagation();
+                playSong(index);
+            });
+
+            const download = document.createElement("button");
+            download.textContent = "↓";
+            download.title = "Unduh lagu";
+            download.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const url = song.downloadUrl || ("https://drive.google.com/uc?export=download&id=" + encodeURIComponent(song.id));
+                window.open(url, "_blank");
+            });
+
+            actions.append(play, download);
+            card.append(icon, info, actions);
+            card.addEventListener("click", () => playSong(index));
+            fragment.appendChild(card);
+        });
+
+        list.appendChild(fragment);
+    }
+
+    function playSong(index, autoTriggered) {
+        if (!songs[index]) return;
+
+        current = index;
+        const song = songs[index];
+
+        $("dh-current").textContent = song.title || song.filename || "Lagu pilihan";
+
+        // Embed Google Drive dengan parameter autoplay=1 agar langsung berputar
+        let embedUrl = "https://drive.google.com/file/d/" + encodeURIComponent(song.id) + "/preview";
+        if (autoplay || autoTriggered) {
+            embedUrl += "?autoplay=1";
+        }
+        $("dh-frame").src = embedUrl;
+
+        status(autoplay ? "Autoplay aktif — memutar lagu" : "Tekan ▶ pada pemutar di atas");
         render();
-      });
+    }
 
-      const play = document.createElement("button");
-      play.type = "button";
-      play.className = "dh-songbtn dh-play";
-      play.textContent = (isCurrent && isPlaying) ? "⏸" : "▶";
-      play.title = (isCurrent && isPlaying) ? "Jeda" : "Putar";
-      play.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (isCurrent) togglePlayPause();
-        else playSong(i);
-      });
+    function moveSong(step) {
+        if (!songs.length) return;
+        let next = current + step;
+        if (next < 0) next = songs.length - 1;
+        if (next >= songs.length) next = 0;
+        playSong(next);
+    }
 
-      item.append(num, cover, meta, favBtn, play);
-      item.addEventListener("click", () => {
-        if (isCurrent) togglePlayPause();
-        else playSong(i);
-      });
-      list.appendChild(item);
+    $("dh-prev").addEventListener("click", () => moveSong(-1));
+    $("dh-next").addEventListener("click", () => moveSong(1));
+    $("dh-play-focus").addEventListener("click", () => {
+        if (current === -1 && songs.length > 0) {
+            playSong(0);
+        } else {
+            $("dh-frame").focus();
+        }
     });
-  }
 
-  function setCover(el, url) {
-    if (url) {
-      el.style.backgroundImage = "url('" + url + "')";
-      el.textContent = "";
-    } else {
-      el.style.backgroundImage = "";
-      el.textContent = defaultCover;
-    }
-  }
+    $("dh-autoplay").addEventListener("click", () => {
+        autoplay = !autoplay;
+        try { localStorage.setItem("dh-autoplay", autoplay ? "1" : "0"); } catch (e) {}
+        updateAutoplayUI();
+        status(autoplay ? "Autoplay diaktifkan" : "Autoplay dinonaktifkan");
+    });
 
-  // ===== PLAY SONG =====
-  function playSong(index) {
-    if (index < 0 || index >= songs.length) return;
+    $("dh-search").addEventListener("input", render);
 
-    current = index;
-    const song = songs[index];
+    // Navigasi Bawah HP
+    root.querySelectorAll(".dh-nav-tab").forEach(button => {
+        button.addEventListener("click", () => {
+            root.querySelectorAll(".dh-nav-tab").forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
 
-    $("dh-current").textContent = song.title;
-    $("dh-artist").textContent = (song.artist || "Darul Hikam Music") + " • Track " + (index + 1);
-    $("dh-pb-title").textContent = song.title;
-    $("dh-pb-sub").textContent = song.artist || "Darul Hikam Music";
-    $("dh-progress").value = 0;
-    $("dh-time-current").textContent = "0:00";
-    $("dh-time-duration").textContent = "0:00";
+            const tab = button.dataset.tab;
+            const mainScroll = $("dh-main-scroll");
 
-    setCover($("dh-cover"), song.coverUrl);
-    setCover($("dh-pb-cover"), song.coverUrl);
+            if (tab === "home") {
+                $("dh-search").value = "";
+                render();
+                if (mainScroll) mainScroll.scrollTo({ top: 0, behavior: "smooth" });
+            } else if (tab === "search") {
+                $("dh-search").focus();
+            } else if (tab === "library") {
+                if (mainScroll) mainScroll.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        });
+    });
 
-    if (shuffle && playedHistory[playedHistory.length - 1] !== index) {
-      playedHistory.push(index);
-    }
+    window.dhPlaylistCallback = function(data) {
+        if (!data || !data.success || !Array.isArray(data.songs)) {
+            status("Gagal memuat data.");
+            return;
+        }
+        songs = data.songs;
+        render();
+        updateAutoplayUI();
 
-    if (song.audioUrl) {
-      audio.src = song.audioUrl;
-      audio.load();
-      audio.play().then(() => {
-        setStatus("Memutar Audio");
-        syncPlayStateUI(true);
-      }).catch(() => {
-        setStatus("Klik Putar untuk memulai");
-        syncPlayStateUI(false);
-      });
-    }
-    render();
-  }
+        // === AUTO-START SAAT SITUS DIBUKA ===
+        // Begitu playlist selesai dimuat, langsung pilih & putar lagu pertama.
+        if (songs.length > 0 && !hasAutoStarted) {
+            hasAutoStarted = true;
+            // Beri jeda sedikit agar iframe siap menerima src
+            setTimeout(() => {
+                playSong(0, true);
+            }, 150);
+        } else {
+            status(autoplay ? "Koleksi siap — autoplay aktif" : "Koleksi siap diputar");
+        }
+    };
 
-  function togglePlayPause() {
-    if (!songs.length) {
-      setStatus("Belum ada lagu di playlist");
-      return;
-    }
-    if (current < 0) {
-      playSong(0);
-      return;
-    }
-    if (audio.paused) {
-      audio.play().then(() => {
-        setStatus("Memutar Audio");
-        syncPlayStateUI(true);
-      }).catch(() => {});
-    } else {
-      audio.pause();
-      setStatus("Dijeda");
-      syncPlayStateUI(false);
-    }
-  }
+    const script = document.createElement("script");
+    script.src = API + "?callback=dhPlaylistCallback";
+    script.onerror = () => status("Gagal terhubung ke server.");
+    document.body.appendChild(script);
 
-  // ===== AUDIO EVENTS =====
-  audio.addEventListener("loadedmetadata", () => {
-    $("dh-time-duration").textContent = formatTime(audio.duration);
-  });
-
-  audio.addEventListener("timeupdate", () => {
-    if (audio.duration) {
-      const pct = (audio.currentTime / audio.duration) * 100;
-      $("dh-progress").value = pct;
-      $("dh-time-current").textContent = formatTime(audio.currentTime);
-    }
-  });
-
-  audio.addEventListener("play", () => {
-    setStatus("Memutar Audio");
-    syncPlayStateUI(true);
-  });
-
-  audio.addEventListener("pause", () => {
-    if (!audio.ended) syncPlayStateUI(false);
-  });
-
-  audio.addEventListener("ended", () => {
-    if (repeatMode === 2) {
-      audio.currentTime = 0;
-      audio.play();
-      return;
-    }
-    if (!autoplayEnabled && repeatMode === 0) {
-      syncPlayStateUI(false);
-      setStatus("Selesai diputar");
-      return;
-    }
-    const isLastSong = !shuffle && current === songs.length - 1;
-    if (isLastSong && repeatMode === 0 && !autoplayEnabled) {
-      syncPlayStateUI(false);
-      return;
-    }
-    nextSong();
-  });
-
-  // ===== SEEKBAR & VOLUME =====
-  $("dh-progress").addEventListener("input", (e) => {
-    if (audio.duration) {
-      audio.currentTime = (parseFloat(e.target.value) / 100) * audio.duration;
-    }
-  });
-
-  audio.volume = 0.85;
-  $("dh-volume").addEventListener("input", (e) => {
-    const val = parseFloat(e.target.value);
-    audio.volume = val;
-    audio.muted = val === 0;
-    $("dh-mute-btn").textContent = val === 0 ? "🔇" : (val < 0.5 ? "🔉" : "🔊");
-  });
-
-  $("dh-mute-btn").addEventListener("click", () => {
-    audio.muted = !audio.muted;
-    $("dh-mute-btn").textContent = audio.muted ? "🔇" : "🔊";
-  });
-
-  // ===== CONTROLS =====
-  $("dh-playpause").addEventListener("click", togglePlayPause);
-  $("dh-hero-play").addEventListener("click", togglePlayPause);
-
-  function nextSong() {
-    if (!songs.length) return;
-    let next;
-    if (shuffle) {
-      if (songs.length === 1) next = 0;
-      else {
-        do { next = Math.floor(Math.random() * songs.length); }
-        while (next === current);
-      }
-    } else {
-      next = (current + 1) % songs.length;
-    }
-    playSong(next);
-  }
-
-  function prevSong() {
-    if (!songs.length) return;
-    if (audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
-    let prev;
-    if (shuffle && playedHistory.length > 1) {
-      playedHistory.pop();
-      prev = playedHistory[playedHistory.length - 1];
-    } else {
-      prev = (current - 1 + songs.length) % songs.length;
-    }
-    playSong(prev);
-  }
-
-  $("dh-next").addEventListener("click", nextSong);
-  $("dh-prev").addEventListener("click", prevSong);
-
-  // ===== SHUFFLE & REPEAT =====
-  $("dh-shuffle").addEventListener("click", () => {
-    shuffle = !shuffle;
-    $("dh-shuffle").classList.toggle("active", shuffle);
-    playedHistory = current >= 0 ? [current] : [];
-    $("dh-shuffle").title = shuffle ? "Acak: AKTIF" : "Acak: NONAKTIF";
-  });
-
-  $("dh-repeat").addEventListener("click", () => {
-    repeatMode = (repeatMode + 1) % 3;
-    const btn = $("dh-repeat");
-    btn.classList.toggle("active", repeatMode !== 0);
-    if (repeatMode === 0) { btn.textContent = "🔁"; btn.title = "Ulangi: NONAKTIF"; }
-    else if (repeatMode === 1) { btn.textContent = "🔁"; btn.title = "Ulangi: SEMUA LAGU"; }
-    else { btn.textContent = "🔂"; btn.title = "Ulangi: LAGU INI"; }
-  });
-
-  $("dh-search").addEventListener("input", render);
-
-  // Render awal
-  render();
+    // Inisialisasi UI autoplay
+    updateAutoplayUI();
 })();
 </script>
 
